@@ -1,14 +1,15 @@
 # tools_ops.py — Phase 14 原文件改造版（只改 search_ops_knowledge 内部）
 # 数据流转：Agent 调 search_ops_knowledge → HTTP POST rag-service:8100/v1/retrieve → 返回 JSON 字符串
 
-import os
 import json
-import httpx
-from pydantic import BaseModel, Field
-from typing import Callable
-from functools import wraps
+import os
 import platform
 import subprocess
+from collections.abc import Callable
+from functools import wraps
+
+import httpx
+from pydantic import BaseModel, Field, ValidationError
 
 # 数据流转：RAG 服务地址来自环境变量，容器内解析到 rag-service:8100
 RAG_BASE_URL = os.getenv("RAG_BASE_URL", "http://rag-service:8100")
@@ -20,7 +21,7 @@ class ToolRegistry:
         self.tools_func = {}        # 实际执行的 Python 函数映射
         self.tools_meta = {}        # 存储额外的元数据（比如权限要求）
 
-    def register(self, name: str, description: str, args_schema: type[BaseModel], required_permission: str = None):
+    def register(self, name: str, description: str, args_schema: type[BaseModel], required_permission: str | None = None):
         """
         装饰器工厂：负责把函数注册到系统中，并自动生成 OpenAI 的 schema
         """
@@ -98,9 +99,9 @@ class ToolRegistry:
             # 【修改后】：把校验好的对象作为参数传给工具函数
             result = self.tools_func[tool_name](args_schema=validated_args)
             return result
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             # 容错处理：防止真实工具报错导致整个 Agent 进程崩溃
-            return json.dumps({"error": f"工具执行异常: {str(e)}"},ensure_ascii=False)
+            return json.dumps({"error": f"工具执行异常: {e!s}"},ensure_ascii=False)
             #ensure_ascii=False成功转义中文
 
 registry = ToolRegistry()
@@ -176,6 +177,7 @@ def exec_diagnostic_cmd(args_schema: ExecArgs):
         result = subprocess.run(
             cmd_str,
             shell=True,
+            check=False,          # 👈 加上这一行，显式告诉你命令失败不需要它抛异常
             capture_output=True,
             text=True,
             timeout=10  # 防止死循环
@@ -190,5 +192,7 @@ def exec_diagnostic_cmd(args_schema: ExecArgs):
         
     except subprocess.TimeoutExpired:
         return json.dumps({"error": "执行超时，命令已被系统强制终止"}, ensure_ascii=False)
-    except Exception as e:
-        return json.dumps({"error": f"执行引擎异常: {str(e)}"}, ensure_ascii=False)
+    except Exception as e: # noqa: BLE001
+        return json.dumps({"error": f"执行引擎异常: {e!s}"}, ensure_ascii=False)
+        
+# noqa: BLE001是ruff检查时忽视该行

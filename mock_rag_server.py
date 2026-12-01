@@ -1,9 +1,10 @@
 # mock_rag_server.py — 模拟内部 RAG 检索服务（FastAPI）
 # 数据流转：HTTP 请求 → 关键词匹配内置知识库 → 返回带 score 的文档 → Agent 消费
 
+
 from fastapi import FastAPI
-from rag_contract import RagQuery, RagResult, RagDocument
-import re
+
+from rag_contract import RagDocument, RagQuery, RagResult
 
 app = FastAPI(title="Mock Internal RAG")
 

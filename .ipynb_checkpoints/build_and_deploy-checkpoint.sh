@@ -1,6 +1,9 @@
 #!/bin/bash
 # 数据流转：执行代码 -> 打包 Docker 镜像 -> 推送 Harbor -> 修改 K8s YAML -> 提交 Git
 
+# 确保脚本里有 pytest 检查
+pytest test/ || { echo "测试失败，终止发布"; exit 1; }
+
 # 1. 基础配置 (请根据你的实际情况修改路径和变量)
 HARBOR_URL="localhost:5000"
 IMAGE_NAME="ops-agent"
