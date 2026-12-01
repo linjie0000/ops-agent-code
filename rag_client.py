@@ -2,8 +2,11 @@
 # 数据流转：Agent 决策"需要历史经验" → 调 retrieve() → HTTP 打到内部 RAG → 文档注入 ContextManager
 
 import os
+
 import httpx
-from rag_contract import RagQuery, RagResult, RagDocument
+
+from rag_contract import RagDocument, RagQuery, RagResult
+
 
 class InternalRagClient:
     def __init__(self, base_url: str | None = None, timeout: float = 10.0):

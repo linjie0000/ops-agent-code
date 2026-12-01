@@ -1,9 +1,10 @@
 # obs/logger.py — 结构化日志模块
 # 数据流转：请求进入 → 生成 trace_id 并绑定到 contextvars → 所有日志自动带上 trace_id
 
-import structlog
-import uuid
 import contextvars
+import uuid
+
+import structlog
 
 # 数据流转：使用 contextvars 保证并发请求时 trace_id 不串号
 trace_id_var = contextvars.ContextVar("trace_id", default="unknown")

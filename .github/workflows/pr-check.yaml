@@ -9,36 +9,36 @@ on:
 # 2. 任务定义
 jobs:
   quality-check:   #任务 ID，内部标识符
-	# 数据流转：从 GitHub 拉取一台全新的、纯净的 Ubuntu 虚拟机（没有你的代码，也没有 Python）
+# 数据流转：从 GitHub 拉取一台全新的、纯净的 Ubuntu 虚拟机（没有你的代码，也没有 Python）
     runs-on: ubuntu-latest
-	# 3. 步骤列表（按顺序执行）
+# 3. 步骤列表（按顺序执行）
     steps:
-		# 第一步：下载代码
+# 第一步：下载代码
       - name: 1. 拉取代码
-		# 数据流转：使用 GitHub 官方的插件，把本次 PR 包含的最新代码，Clone 到云端这台虚拟机里
+# 数据流转：使用 GitHub 官方的插件，把本次 PR 包含的最新代码，Clone 到云端这台虚拟机里
         uses: actions/checkout@v3
 
-		# 第二步：准备 Python 环境
+# 第二步：准备 Python 环境
       - name: 2. 安装 Python
-		# 数据流转：使用官方插件，在刚才的 Ubuntu 虚拟机里，安装 Python 3.12
+# 数据流转：使用官方插件，在刚才的 Ubuntu 虚拟机里，安装 Python 3.12
         uses: actions/setup-python@v4
         with:
           python-version: '3.12'
 
-		# 第三步：安装你项目的依赖
+# 第三步：安装你项目的依赖
       - name: 3. 安装依赖与检查工具
-		# 数据流转：此时环境已就绪，执行终端命令安装依赖
+# 数据流转：此时环境已就绪，执行终端命令安装依赖
         run: |
           pip install -r requirements.txt   # 安装你项目里的依赖（如 openai, fastapi 等）
           pip install ruff pytest           # 安装测试工具
 
-		# 第四步：代码格式检查
+# 第四步：代码格式检查
       - name: 4. 代码规范检查
         # 数据流转：运行 ruff 扫描当前目录，如果代码写得不规范（比如有多余空格、未使用的变量），流水线直接报错退出
         run: ruff check .
 
-		# 第五步：运行单元测试
+# 第五步：运行单元测试
       - name: 5. 单元测试
         # 数据流转：跑你的测试用例
-		# 数据流转：运行 pytest，自动执行你 tests 目录下写好的测试用例
-        run: pytest tests/
+# 数据流转：运行 pytest，自动执行你 tests 目录下写好的测试用例
+        run: pytest test/

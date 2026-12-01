@@ -2,12 +2,13 @@
 # 数据流转：POST /agent/run → 构造 OpenAI client(指向 ollama 服务名) → master_ops_agent → 返回报告
 
 import os
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-from openai import OpenAI
-from agent_core import master_ops_agent   # 你的原主循环，原样 import
-from fastapi.staticfiles import StaticFiles
 
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from openai import OpenAI
+from pydantic import BaseModel
+
+from agent_core import master_ops_agent  # 你的原主循环，原样 import
 
 app = FastAPI(title="Ops Agent")
 
@@ -36,7 +37,7 @@ def agent_run(req: AgentRequest):
     try:
         report = master_ops_agent(req.task, client, MODEL)
         return AgentResponse(task=req.task, report=report)
-    except Exception as e:
+    except Exception as e: # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"agent failed: {e}")
 
 @app.get("/health")
