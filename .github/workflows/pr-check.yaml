@@ -41,4 +41,4 @@ jobs:
       - name: 5. 单元测试
         # 数据流转：跑你的测试用例
 # 数据流转：运行 pytest，自动执行你 tests 目录下写好的测试用例
-        run: pytest tests/
+        run: pytest test/
